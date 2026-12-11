@@ -7,7 +7,8 @@
   "author": "Chris Calo <chris.calo@gmail.com>",
   "license": "MIT",
   "volta": {
-    "node": "24.22.3"
+    "node": "24.22.3",
+    "npm": "11.19.1"
   },
   "scripts": {
     "dev": "http-server ."
