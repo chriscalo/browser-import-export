@@ -6,6 +6,9 @@
   "repository": "https://github.com/chriscalo/browser-import-export.git",
   "author": "Chris Calo <chris.calo@gmail.com>",
   "license": "MIT",
+  "engines": {
+    "node": "^24.14.0 || >=25.4.0"
+  },
   "volta": {
     "node": "26.15.0",
     "npm": "11.19.1"
