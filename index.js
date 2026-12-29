@@ -1,10 +1,17 @@
 (function (global) {
   const modules = {};
+  // Keep rejection handlers out of the public debug records.
+  const rejectors = new WeakMap();
   
   function get(name) {
-    if (name in modules === false) {
-      const module = modules[name] = {};
-      module.data = new Promise(resolve => {
+    if (!Object.hasOwn(modules, name)) {
+      const module = {};
+      // Names such as "__proto__" are ordinary module names.
+      Object.defineProperty(modules, name, {
+        value: module, enumerable: true, writable: true, configurable: true,
+      });
+      module.data = new Promise((resolve, reject) => {
+        rejectors.set(module, reject);
         module.isResolved = false;
         module.resolve = function(data) {
           resolve(data);
@@ -18,9 +25,38 @@
   const module = {
     import: name => get(name).data,
     export: (name, data) => get(name).resolve(data),
+    importmap,
     debug: () => modules,
   };
   
+  function importmap(map) {
+    if (map === null || typeof map !== "object" || Array.isArray(map) ||
+        ![Object.prototype, null].includes(Object.getPrototypeOf(map))) {
+      throw new TypeError("module.importmap() expects a plain object");
+    }
+
+    const entries = Object.entries(map);
+    for (const [name, url] of entries) {
+      if (!isString(url) || !url.trim()) {
+        throw new TypeError(`module.importmap() URL for "${name}" must be a non-empty string`);
+      }
+    }
+
+    const loading = Promise.all(entries.map(async ([name, url]) => {
+      const record = get(name);
+      try {
+        module.export(name, await import(url));
+      } catch (error) {
+        // Callers may observe only the batch, or only the named module.
+        record.data.catch(() => {});
+        rejectors.get(record)(error);
+        throw error;
+      }
+    }));
+    loading.catch(() => {});
+    return loading;
+  }
+
   async function define() {
     let name, deps, callback;
     if (arguments.length < 2) {
