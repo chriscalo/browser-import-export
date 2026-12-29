@@ -63,6 +63,31 @@ Also available are some AMD-inspired `require()` and `define()` functions.
 ```
 
 
+## `module.importmap()`
+
+Use `module.importmap()` to give ES modules short names. The modules load in
+parallel, and you can request them by name before or after calling
+`module.importmap()`.
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/browser-import-export/index.js"></script>
+
+<script type="module">
+  module.importmap({
+    vue: "https://cdn.jsdelivr.net/npm/vue@3/dist/vue.esm-browser.js",
+  });
+
+  const { createApp } = await module.import("vue");
+  createApp({ template: "<p>Hello, World!</p>" }).mount("#app");
+</script>
+
+<div id="app"></div>
+```
+
+You can also `await module.importmap(map)` to wait for all the modules. If a
+module fails to load, both the returned promise and `module.import(name)` for
+that module reject. Other modules continue loading.
+
 ## Debugging
 
 If something doesn't seem to be working as expected, you can use the
