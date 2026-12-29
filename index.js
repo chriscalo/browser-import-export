@@ -4,7 +4,7 @@
   const rejectors = new WeakMap();
   
   function get(name) {
-    if (!Object.hasOwn(modules, name)) {
+    if (!Object.prototype.hasOwnProperty.call(modules, name)) {
       const module = {};
       // Names such as "__proto__" are ordinary module names.
       Object.defineProperty(modules, name, {
